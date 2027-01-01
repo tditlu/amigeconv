@@ -3,9 +3,9 @@
 options=(
     # Chunky tests
     "-f chunky %s %s|data/random8.png|output/amigeconv/random8.chk|data/piccon/random8.chk"
-    "-f chunky -d 8 %s %s|data/random8.png|output/amigeconv/random8_d.chk|data/extra/random8.chk"
-    "-f chunky -d 4 %s %s|data/random4.png|output/amigeconv/random4.chk|data/extra/random4.chk"
-    "-f chunky -d 2 %s %s|data/random2.png|output/amigeconv/random2.chk|data/extra/random2.chk"
+    "-f chunky -d 8 %s %s|data/random8.png|output/amigeconv/random8_d.chk|data/piccon/random8.chk"
+    "-f chunky -d 4 %s %s|data/random4.png|output/amigeconv/random4.chk|data/piccon/random4.chk"
+    "-f chunky -d 2 %s %s|data/random2.png|output/amigeconv/random2.chk|data/piccon/random2.chk"
 
     # Bitplane depth 8 tests
     "-f bitplane -d 8 %s %s|data/random8.png|output/amigeconv/random8.raw|data/piccon/random8.raw"
@@ -149,6 +149,13 @@ options=(
     "-f sprite -w 16 -t -a %s %s|data/random4.png|output/amigeconv/random4_16_a_c.spr|data/piccon/random4_16_a_c.spr"
     "-f sprite -w 32 -t -a %s %s|data/random4.png|output/amigeconv/random4_32_a_c.spr|data/piccon/random4_32_a_c.spr"
     "-f sprite -w 64 -t -a %s %s|data/random4.png|output/amigeconv/random4_64_a_c.spr|data/piccon/random4_64_a_c.spr"
+
+    # Crop tests
+    "-f chunky -r 33,17,51,31 %s %s|data/random8.png|output/amigeconv/random8_crop.chk|data/piccon/random8_crop.chk"
+    "-f bitplane --crop 256,208,64,48 %s %s|data/random8.png|output/amigeconv/random8_crop.raw|data/piccon/random8_crop.raw"
+    "-f bitplane -r 13,5,40,20 %s %s|data/random8.png|output/amigeconv/random8_crop_unaligned.raw|data/piccon/random8_crop_unaligned.raw"
+    "-f bitplane -r 0,0,320,256 %s %s|data/random8.png|output/amigeconv/random8_crop_full.raw|data/piccon/random8.raw"
+    "-f sprite -w 16 -r 32,10,48,20 %s %s|data/random2.png|output/amigeconv/random2_16_crop.spr|data/piccon/random2_16_crop.spr"
 )
 
 compare_files() {

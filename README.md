@@ -30,6 +30,7 @@ Available options are:
 -w, --width 16,32,64                                Width, only valid with sprite output file format.
 -t, --controlword                                   Write control word, only valid with sprite output file format.
 -a, --attached                                      Attach mode sprite, only valid with sprite output file format.
+-r, --crop x,y,width,height                         Crop the image, not valid with palette output file format.
 -n, --piccon                                        Use PicCon compatible color conversion for 4 bit palette, only valid with palette output file format.
 ```
 
@@ -41,6 +42,7 @@ amigeconv -f bitplane -m font.png font.raw
 amigeconv -f chunky font.png font.chk
 amigeconv -f palette -p pal8 font.png font.pal8
 amigeconv -f sprite -t font.png font.spr
+amigeconv -f bitplane -r 32,16,64,48 tiles.png tile.raw
 ```
 
 ## Install

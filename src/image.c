@@ -111,6 +111,28 @@ error:
 	return error;
 }
 
+image_error_t image_crop(image_t *const image, const unsigned int x, const unsigned int y, const unsigned int width, const unsigned int height) {
+	if (width == 0 || height == 0 || x >= image->width || width > image->width - x || y >= image->height || height > image->height - y) {
+		return IMAGE_ERROR_CROP;
+	}
+
+	buffer_t *bitmap = buffer_create(width * height);
+	if (!bitmap) { return IMAGE_ERROR_INIT_BITMAP; }
+
+	for (unsigned int j = 0; j < height; j++) {
+		for (unsigned int i = 0; i < width; i++) {
+			buffer_set_byte(bitmap, (j * width) + i, buffer_get_byte(image->bitmap, ((y + j) * image->width) + x + i));
+		}
+	}
+
+	buffer_free(image->bitmap);
+	image->bitmap = bitmap;
+	image->width = width;
+	image->height = height;
+
+	return IMAGE_ERROR_NO_ERROR;
+}
+
 void image_free(image_t *const image) {
 	image->width = image->height = image->depth = 0;
 	buffer_free(image->bitmap);
@@ -126,6 +148,7 @@ const char *image_error_text(image_error_t error) {
 		case IMAGE_ERROR_BIT_DEPTH: return "Invalid bit depth, only 1, 2, 4 & 8 supported";
 		case IMAGE_ERROR_INIT_BITMAP: return "Couldn't allocate memory for bitmap";
 		case IMAGE_ERROR_INIT_PALETTE: return "Couldn't allocate memory for palette";
+		case IMAGE_ERROR_CROP: return "Invalid crop area";
 	}
 
 	return "Unknown error";

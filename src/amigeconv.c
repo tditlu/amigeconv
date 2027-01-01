@@ -12,8 +12,8 @@
 #include "formats/sprite.h"
 #include "formats/palette.h"
 
-#define AMIGECONV_VERSION "1.1.2"
-#define AMIGECONV_VERSION_DATE "2026-09-27"
+#define AMIGECONV_VERSION "1.1.3"
+#define AMIGECONV_VERSION_DATE "2027-01-01"
 
 typedef enum {
 	PALETTE_UNKNOWN = 0,
@@ -144,6 +144,22 @@ static bool write_palette(
 	return success;
 }
 
+static bool parse_crop(const char *arg, unsigned int crop_area[4]) {
+	for (unsigned int i = 0; i < 4; i++) {
+		if (*arg < '0' || *arg > '9') { return false; }
+
+		char *end = NULL;
+		const unsigned long value = strtoul(arg, &end, 10);
+		if (value > 0x7fffffff) { return false; }
+		if (*end != (i < 3 ? ',' : '\0')) { return false; }
+
+		crop_area[i] = (unsigned int)value;
+		arg = end + 1;
+	}
+
+	return true;
+}
+
 static void usage() {
 	printf("Amigeconv (Amiga Image Converter) by Todi / Tulou - version %s (%s)\n\n", AMIGECONV_VERSION, AMIGECONV_VERSION_DATE);
 	printf("Usage: amigeconv <options> <input> <output>\n");
@@ -159,12 +175,15 @@ static void usage() {
     printf(" -w, --width 16,32,64                                Set the sprite width (only valid with sprite output).\n");
     printf(" -t, --controlword                                   Write the control word (only valid with sprite output).\n");
     printf(" -a, --attached                                      Use attached sprite mode (only valid with sprite output).\n");
+    printf(" -r, --crop x,y,width,height                         Crop the image (not valid with palette output).\n");
     printf(" -n, --piccon                                        Use PicCon-compatible color conversion for 4-bit palettes (only valid with palette output).\n");
     printf("\n");
 }
 
 int main(int argc, char *argv[]) {
 	bool interleaved = false, mask = false, mask_inverted = false, copper = false, controlword = false, attached = false, piccon_compatibility = false;
+	bool crop = false;
+	unsigned int crop_area[4] = {0};
 	int depth = -1, colors = -1, width = -1;
 	palette_t palette = PALETTE_UNKNOWN;
 	format_t format = FORMAT_UNKNOWN;
@@ -181,10 +200,11 @@ int main(int argc, char *argv[]) {
 		{"controlword", no_argument, 0, 't' },
 		{"attached", no_argument, 0, 'a' },
 		{"piccon", no_argument, 0, 'n' },
+		{"crop", required_argument, 0, 'r' },
 		{0, 0, 0, 0}
 	};
 
-	const char *optstring = "f:p:lm::d:c:xw:tan";
+	const char *optstring = "f:p:lm::d:c:xw:tanr:";
 
 	if (argc <= 1) {
 		usage();
@@ -268,6 +288,14 @@ int main(int argc, char *argv[]) {
 			case 'n':
 				piccon_compatibility = true;
 				break;
+			case 'r':
+				if (!parse_crop(optarg, crop_area)) {
+					usage();
+					printf("Error: Invalid crop area was specified.\n\n");
+					exit(EXIT_FAILURE);
+				}
+				crop = true;
+				break;
 			default:
 				usage();
 				exit(EXIT_FAILURE);
@@ -277,6 +305,12 @@ int main(int argc, char *argv[]) {
 	if (format == FORMAT_UNKNOWN) {
 		usage();
 		printf("Error: No format was specified.\n\n");
+		exit(EXIT_FAILURE);
+	}
+
+	if (crop && format == FORMAT_PALETTE) {
+		usage();
+		printf("Error: Crop is not valid with palette.\n\n");
 		exit(EXIT_FAILURE);
 	}
 
@@ -309,6 +343,15 @@ int main(int argc, char *argv[]) {
 		error = true;
 		printf("Error: Could not load the input file \"%s\". %s\n\n", infile, image_error_text(image_error));
 		goto error;
+	}
+
+	if (crop) {
+		const image_error_t crop_error = image_crop(&image, crop_area[0], crop_area[1], crop_area[2], crop_area[3]);
+		if (crop_error) {
+			error = true;
+			printf("Error: Could not crop the input file \"%s\". %s\n\n", infile, image_error_text(crop_error));
+			goto error;
+		}
 	}
 
 	if (format == FORMAT_CHUNKY) {

@@ -20,10 +20,12 @@ typedef enum {
 	IMAGE_ERROR_COLOR_TYPE = 3,
 	IMAGE_ERROR_BIT_DEPTH = 4,
 	IMAGE_ERROR_INIT_BITMAP = 5,
-	IMAGE_ERROR_INIT_PALETTE = 6
+	IMAGE_ERROR_INIT_PALETTE = 6,
+	IMAGE_ERROR_CROP = 7
 } image_error_t;
 
 image_error_t image_load(image_t *const image, const char *infile);
+image_error_t image_crop(image_t *const image, const unsigned int x, const unsigned int y, const unsigned int width, const unsigned int height);
 void image_free(image_t *const image);
 const char *image_error_text(image_error_t error);
 
